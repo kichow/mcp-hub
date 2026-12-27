@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <!-- 仅关闭 RocketMQ 内嵌日志框架的文件输出，避免它在用户主目录写入原始请求。调用结果由 Hub 审计。 -->
+    <root level="OFF"/>
+</configuration>

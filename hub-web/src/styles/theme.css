@@ -1,0 +1,307 @@
+/*
+ * 主题令牌：颜色、字体、尺寸取自设计文档 2.1–2.3，深浅两套。
+ * 浅色写在 html:root（0,1,1），深色写在 html:root.dark（0,2,1）。
+ * 深色模式下，这里浅色块里的 Element Plus 变量覆盖（如 --el-bg-color）要和 Element Plus 深色变量的
+ * html.dark（0,1,1）竞争，两个选择器优先级相同，靠引入顺序生效：本文件必须在
+ * element-plus/theme-chalk/dark/css-vars.css 之后引入。main.ts 里的引入顺序（base.css → message 样式 →
+ * dark/css-vars.css → theme.css）不能调换。
+ */
+html:root {
+  /* 页面底色 */
+  --hub-canvas: #EEF1F5;
+  /* 侧栏、表格、对话框底色 */
+  --hub-surface: #FFFFFF;
+  /* 正文 */
+  --hub-ink: #1B2436;
+  /* 次要文字 */
+  --hub-muted: #5B6577;
+  /* 分隔线、边框 */
+  --hub-line: #DCE1E8;
+  /* 主按钮、选中、链接 */
+  --hub-accent: #2F4BC6;
+  /* 选中菜单、头像底色 */
+  --hub-accent-bg: #E8ECFB;
+  /* 环境色：开发、测试、预发、生产 */
+  --hub-env-dev: #0E7C66;
+  --hub-env-test: #2F6FE4;
+  --hub-env-pre: #B7791F;
+  --hub-env-prod: #C2352B;
+  /* 环境标签的文字色：环境色直接当字色在淡底上不到 4.5，与 ink 混深；色条、图例仍用上面的环境色 */
+  --hub-env-dev-text: color-mix(in srgb, var(--hub-env-dev) 75%, var(--hub-ink));
+  --hub-env-test-text: color-mix(in srgb, var(--hub-env-test) 70%, var(--hub-ink));
+  --hub-env-pre-text: color-mix(in srgb, var(--hub-env-pre) 60%, var(--hub-ink));
+  --hub-env-prod-text: color-mix(in srgb, var(--hub-env-prod) 80%, var(--hub-ink));
+  /* 生产行底色 */
+  --hub-prod-row: #FDF4F3;
+  /* 生产行淡红底上的次要文字与文字按钮，保证对比度（设计文档 2.4） */
+  --hub-prod-row-muted: #4E586A;
+  --hub-prod-row-accent: #2F4BC6;
+  /* 状态圆点：正常、停用、警告；危险与生产同色 */
+  --hub-ok: #1E7F4F;
+  --hub-off: #8A93A3;
+  --hub-warn: #9A6400;
+  --hub-danger: var(--hub-env-prod);
+  /* 审计结果「无权限」的紫色标签；与 ok/warn/danger 同一明度档，与主色墨蓝在色相上拉开 */
+  --hub-denied: #7B3FC4;
+  /* 悬停底色：在 surface 上叠一层淡淡的正文色 */
+  --hub-hover: color-mix(in srgb, var(--hub-ink) 5%, var(--hub-surface));
+
+  /* 字体：中文与正文用系统字体栈，标识符用等宽字体 */
+  --hub-font: -apple-system, "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", sans-serif;
+  --hub-font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  /* 页标题字号 */
+  --hub-title-size: 19px;
+  /* 侧栏宽度：展开 160 px，窄屏收成 64 px 图标栏 */
+  --hub-aside-width: 160px;
+  --hub-aside-collapsed-width: 64px;
+
+  /* Element Plus 变量覆盖：主色及其深浅层次按 surface 混色，深浅色下都与令牌一致 */
+  --el-color-primary: var(--hub-accent);
+  --el-color-primary-light-3: color-mix(in srgb, var(--hub-accent) 70%, var(--hub-surface));
+  --el-color-primary-light-5: color-mix(in srgb, var(--hub-accent) 50%, var(--hub-surface));
+  --el-color-primary-light-7: color-mix(in srgb, var(--hub-accent) 30%, var(--hub-surface));
+  --el-color-primary-light-8: color-mix(in srgb, var(--hub-accent) 20%, var(--hub-surface));
+  --el-color-primary-light-9: color-mix(in srgb, var(--hub-accent) 10%, var(--hub-surface));
+  --el-color-primary-dark-2: color-mix(in srgb, var(--hub-accent) 80%, #000000);
+  --el-bg-color: var(--hub-surface);
+  --el-bg-color-page: var(--hub-canvas);
+  --el-bg-color-overlay: var(--hub-surface);
+  --el-text-color-primary: var(--hub-ink);
+  --el-text-color-regular: var(--hub-ink);
+  --el-text-color-secondary: var(--hub-muted);
+  --el-border-color: var(--hub-line);
+  --el-border-color-light: var(--hub-line);
+  --el-border-color-lighter: var(--hub-line);
+  --el-border-color-extra-light: color-mix(in srgb, var(--hub-line) 50%, var(--hub-surface));
+  --el-fill-color: color-mix(in srgb, var(--hub-ink) 7%, var(--hub-surface));
+  --el-fill-color-light: color-mix(in srgb, var(--hub-ink) 4%, var(--hub-surface));
+  --el-fill-color-lighter: color-mix(in srgb, var(--hub-ink) 2%, var(--hub-surface));
+  --el-fill-color-blank: var(--hub-surface);
+  --el-font-family: var(--hub-font);
+
+  /* 页面声明支持深浅两种配色，浏览器不再自行把底色变黑 */
+  color-scheme: light dark;
+}
+
+html:root.dark {
+  --hub-canvas: #10141D;
+  --hub-surface: #181E2A;
+  --hub-ink: #E7EBF3;
+  --hub-muted: #98A2B5;
+  --hub-line: #2A3242;
+  --hub-accent: #8FA4FF;
+  --hub-accent-bg: #232C47;
+  --hub-env-dev: #3CC5A4;
+  --hub-env-test: #7FA8FF;
+  --hub-env-pre: #E8B04F;
+  --hub-env-prod: #FF7B6E;
+  /* 深色下开发、测试、预发直接用环境色已够 4.5；生产在淡红底的悬停态上不够，与 ink 混亮一些 */
+  --hub-env-dev-text: var(--hub-env-dev);
+  --hub-env-test-text: var(--hub-env-test);
+  --hub-env-pre-text: var(--hub-env-pre);
+  --hub-env-prod-text: color-mix(in srgb, var(--hub-env-prod) 85%, var(--hub-ink));
+  --hub-prod-row: #2A1A1C;
+  --hub-prod-row-muted: #A9B2C3;
+  --hub-prod-row-accent: #9DB0FF;
+  --hub-ok: #4FD18B;
+  --hub-off: #6B7486;
+  --hub-warn: #E8B04F;
+  --hub-denied: #C29BFF;
+  --hub-hover: color-mix(in srgb, var(--hub-ink) 7%, var(--hub-surface));
+
+  /* 深色下 Element Plus 的 dark-2（按下态）比主色更亮 */
+  --el-color-primary-dark-2: color-mix(in srgb, var(--hub-accent) 80%, #FFFFFF);
+  color-scheme: dark;
+}
+
+/* 深色主色偏浅，主按钮上的白字看不清，改用深色文字 */
+html.dark .el-button--primary:not(.is-plain):not(.is-link):not(.is-text) {
+  --el-button-text-color: var(--hub-canvas);
+  --el-button-hover-text-color: var(--hub-canvas);
+  --el-button-active-text-color: var(--hub-canvas);
+  --el-button-disabled-text-color: color-mix(in srgb, var(--hub-canvas) 70%, transparent);
+}
+
+/* 同理，其他以主色为底的选中态也改用深色文字或深色前景（白字在深色主色上对比度只有 2.35） */
+/* 单选按钮组的选中项 */
+html.dark .el-radio-button {
+  --el-radio-button-checked-text-color: var(--hub-canvas);
+}
+/* effect="dark" 的标签 */
+html.dark .el-tag.el-tag--dark {
+  --el-tag-text-color: var(--hub-canvas);
+}
+/* 复选框选中的勾、半选的横线，以及复选按钮选中项的文字 */
+html.dark .el-checkbox,
+html.dark .el-checkbox-button {
+  --el-checkbox-checked-icon-color: var(--hub-canvas);
+  --el-checkbox-button-checked-text-color: var(--hub-canvas);
+}
+/* 开关打开时的圆钮 */
+html.dark .el-switch.is-checked .el-switch__core .el-switch__action {
+  background-color: var(--hub-canvas);
+}
+/* 开关打开时内嵌的文字（inline-prompt） */
+html.dark .el-switch.is-checked .el-switch__core .el-switch__inner-wrapper {
+  color: var(--hub-canvas);
+}
+/* 带底色分页的当前页、当前的上一页 / 下一页按钮 */
+html.dark .el-pagination.is-background .el-pager li.is-active,
+html.dark .el-pagination.is-background .btn-prev.is-active,
+html.dark .el-pagination.is-background .btn-next.is-active {
+  color: var(--hub-canvas);
+}
+
+html,
+body {
+  background: var(--hub-canvas);
+}
+
+body {
+  margin: 0;
+  font-family: var(--hub-font);
+  font-size: 14px;
+  color: var(--hub-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 原生输入控件默认用浏览器自带字体（如 Arial），Element Plus 的 .el-input__inner、.el-range-input 等也不设字体，
+   这里让它们继承外层字体：普通字段跟随主题字体栈，外层带 hub-mono 的字段继承等宽字体 */
+input,
+textarea,
+select,
+button {
+  font-family: inherit;
+}
+
+/* 等宽字体只用于标识符：数据源编码、令牌前缀、审计语句、请求编号、endpoint 字段 */
+.hub-mono {
+  font-family: var(--hub-font-mono);
+}
+
+/* 白底面板：表格、卡片列表外面套一层，与页面底色区分 */
+.hub-panel {
+  background: var(--hub-surface);
+  border: 1px solid var(--hub-line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+/* 表头字重按设计只用 400 和 500，所有表格统一用 500（Element Plus 默认 600） */
+html .el-table thead th {
+  font-weight: 500;
+}
+
+/* 行操作：表格操作列和行卡片共用。「测试」「编辑」等是 accent 色文字按钮，「···」用 muted 色；
+   生产行由页面把两个变量换成对比度更高的 --hub-prod-row-accent、--hub-prod-row-muted */
+.row-actions {
+  --row-accent: var(--hub-accent);
+  --row-muted: var(--hub-muted);
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  white-space: nowrap;
+}
+.row-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 26px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--row-accent);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.row-btn:hover {
+  background: var(--hub-accent-bg);
+}
+.row-btn:focus-visible {
+  outline: 2px solid var(--hub-accent);
+  outline-offset: 1px;
+}
+.row-btn:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+/* 「···」按钮：方形，图标略大 */
+.row-btn.is-more {
+  width: 28px;
+  padding: 0;
+  font-size: 16px;
+  color: var(--row-muted);
+}
+/* 「···」菜单里的危险项（如停用）用危险色；下拉菜单挂在 body 上，只能写成全局样式 */
+.el-dropdown-menu__item.hub-menu-danger {
+  color: var(--hub-danger);
+}
+
+/* 提示条（el-alert 默认的浅色效果）：成功、警告、错误、信息共用一套样式。左侧 3 px 色条和图标取状态色，
+   淡底按 10% 与 surface 混色，文字一律用 ink，深浅色下对比度都在 AA 以上。
+   Element Plus 的提示条样式随组件按需加载、可能排在本文件之后，选择器前加 html 提高优先级 */
+html .el-alert--success.is-light {
+  --banner-color: var(--hub-ok);
+}
+html .el-alert--warning.is-light {
+  --banner-color: var(--hub-warn);
+}
+html .el-alert--error.is-light {
+  --banner-color: var(--hub-danger);
+}
+html .el-alert--info.is-light {
+  --banner-color: var(--hub-muted);
+}
+html .el-alert.is-light {
+  --el-alert-padding: 9px 12px;
+  --el-alert-title-font-size: 13px;
+  --el-alert-title-with-description-font-size: 13px;
+  --el-alert-description-font-size: 12.5px;
+  align-items: flex-start;
+  border: 1px solid color-mix(in srgb, var(--banner-color) 35%, transparent);
+  border-left: 3px solid var(--banner-color);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--banner-color) 10%, var(--hub-surface));
+  color: var(--hub-ink);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+/* 图标统一用小号，带说明文字的提示条也一样，与标题第一行对齐 */
+html .el-alert.is-light .el-alert__icon,
+html .el-alert.is-light .el-alert__icon.is-big {
+  width: 16px;
+  margin: 2px 8px 0 0;
+  font-size: 16px;
+  color: var(--banner-color);
+}
+html .el-alert.is-light .el-alert__title {
+  line-height: 20px;
+}
+html .el-alert.is-light .el-alert__title,
+html .el-alert.is-light .el-alert__description {
+  color: var(--hub-ink);
+}
+
+/* 深色主色偏浅，日期选择器选中日期（含范围的起止日）上的白字看不清，改用深色文字 */
+html.dark :is(.el-date-table, .el-month-table, .el-quarter-table, .el-year-table) :is(td.current:not(.disabled), td.selected) .el-date-table-cell__text,
+html.dark :is(.el-date-table, .el-month-table, .el-quarter-table, .el-year-table) td.start-date .el-date-table-cell__text,
+html.dark :is(.el-date-table, .el-month-table, .el-quarter-table, .el-year-table) td.end-date .el-date-table-cell__text {
+  color: var(--hub-canvas);
+}
+
+/* 只给读屏软件读的文字，视觉上隐藏（如表格里无可见表头的操作列） */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>4.2.0</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>com.mcphub</groupId>
+    <artifactId>mcp-hub</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+    <name>mcp-hub</name>
+
+    <licenses>
+        <license>
+            <name>PolyForm Noncommercial License 1.0.0</name>
+            <url>https://polyformproject.org/licenses/noncommercial/1.0.0</url>
+        </license>
+    </licenses>
+
+    <modules>
+        <module>hub-core</module>
+        <module>hub-connector-jdbc</module>
+        <module>hub-connector-mysql</module>
+        <module>hub-connector-dm</module>
+        <module>hub-connector-redis</module>
+        <module>hub-connector-nacos</module>
+        <module>hub-connector-loki</module>
+        <module>hub-connector-clickhouse</module>
+        <module>hub-connector-kafka</module>
+        <module>hub-connector-prometheus</module>
+        <module>hub-connector-rocketmq</module>
+        <module>hub-connector-trace</module>
+        <module>hub-connector-xxljob</module>
+        <module>hub-server</module>
+    </modules>
+
+    <properties>
+        <maven.compiler.release>25</maven.compiler.release>
+        <java.version>25</java.version>
+        <spring-ai.version>2.1.0</spring-ai.version>
+        <druid.version>1.2.28</druid.version>
+        <dm-jdbc.version>8.1.5.45</dm-jdbc.version>
+        <clickhouse-jdbc.version>0.11.3</clickhouse-jdbc.version>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.springframework.ai</groupId>
+                <artifactId>spring-ai-bom</artifactId>
+                <version>${spring-ai.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>com.alibaba</groupId>
+                <artifactId>druid</artifactId>
+                <version>${druid.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.dameng</groupId>
+                <artifactId>DmJdbcDriver11</artifactId>
+                <version>${dm-jdbc.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.mcphub</groupId>
+                <artifactId>hub-core</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.mcphub</groupId>
+                <artifactId>hub-core</artifactId>
+                <version>${project.version}</version>
+                <type>test-jar</type>
+                <scope>test</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+</project>

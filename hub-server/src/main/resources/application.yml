@@ -1,0 +1,110 @@
+logging:
+  level:
+    # Kafka 客户端每次初始化都会以 INFO 输出整份连接配置和 Broker 地址。
+    org.apache.kafka: WARN
+
+server:
+  compression:
+    # 后台静态资源和 JSON 响应按 gzip 压缩（客户端带 Accept-Encoding: gzip 时），小于 2KB 的不压缩
+    enabled: true
+    mime-types: text/html,text/css,application/javascript,text/javascript,application/json,image/svg+xml
+
+spring:
+  datasource:
+    url: ${HUB_DB_URL:}
+    username: ${HUB_DB_USER:}
+    password: ${HUB_DB_PASSWORD:}
+    hikari:
+      # 每个连接的会话时区固定为 UTC，与 JVM 默认时区一致，不依赖库服务器的时区设置
+      connection-init-sql: "SET time_zone = '+00:00'"
+  threads:
+    virtual:
+      enabled: true
+  ai:
+    mcp:
+      server:
+        name: mcp-hub
+        protocol: ${HUB_MCP_PROTOCOL:MODERN}
+        modern:
+          mcp-endpoint: /mcp
+        # STATELESS 协议的入口路径沿用 streamable-http 的配置项（Spring AI 2.1.0 没有 stateless.* 配置项）
+        streamable-http:
+          mcp-endpoint: /mcp
+
+management:
+  endpoints:
+    web:
+      exposure:
+        # 只暴露健康检查，不暴露 env、beans 等其他端点
+        include: health
+  endpoint:
+    health:
+      # 健康检查不返回组件明细，避免带出数据库地址等信息
+      show-details: never
+      # 开启 /actuator/health/liveness 与 /actuator/health/readiness
+      probes:
+        enabled: true
+      group:
+        readiness:
+          # 就绪探针额外看数据源快照最近一次刷新是否成功
+          include: readinessState,datasourceRefresh
+
+hub:
+  master-key: ${HUB_MASTER_KEY:}
+  admin:
+    initial-user: ${HUB_ADMIN_USER:}
+    initial-password: ${HUB_ADMIN_PASSWORD:}
+  # 飞书扫码登录：三项必填要么都填、要么都不填（不填则不启用）
+  feishu:
+    app-id: ${HUB_FEISHU_APP_ID:}
+    app-secret: ${HUB_FEISHU_APP_SECRET:}
+    redirect-uri: ${HUB_FEISHU_REDIRECT_URI:}
+    # 以下四项只给测试和实测用
+    # 整页跳转（「在飞书页面登录」、绑定飞书）用新版授权地址，已实测可配合 v2 换令牌接口和 PKCE 走通
+    authorize-url: https://accounts.feishu.cn/open-apis/authen/v1/authorize
+    # 二维码用旧版授权地址：飞书二维码 SDK 只接受旧版地址，新版地址在二维码里报 4401
+    qr-authorize-url: https://passport.feishu.cn/suite/passport/oauth/authorize
+    open-api-base: https://open.feishu.cn
+    pkce: true
+  # 可信反向代理（逗号分隔的 IP 或 CIDR）：只有直连地址属于这些代理时才采用 X-Forwarded-For；默认本机和私有网段，格式不对时启动失败
+  trusted-proxies: ${HUB_TRUSTED_PROXIES:127.0.0.0/8,::1/128,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fc00::/7}
+  refresh-interval: 5s
+  # 句柄空闲多久后关闭；不能小于一次调用的最长耗时 620 秒（启动时校验）
+  idle-timeout: 15m
+  # 旧句柄上可能还有调用在跑：预检和查询两段各最长 300 秒，各加驱动 socketTimeout 多出的 10 秒，再留 10 秒余量
+  retire-grace: 630s
+  audit-retention-days: 180
+  # /mcp 请求体上限，超过返回 413
+  mcp-max-request-size: 2MB
+  crypto:
+    # 是否接受升级前的旧格式密文（启动时会自动迁移成新格式）；设为 false 时旧格式按「需要重填密码」处理
+    accept-legacy-secrets: true
+  guard:
+    default-rows: 200
+    max-rows: 1000
+    sql-timeout-seconds: 10
+    redis-timeout-seconds: 5
+    full-scan-threshold: 100000
+    # 一条写语句（sql_execute）最多影响的行数，超过时整条语句回滚并拒绝（规则 AFFECTED_ROWS）；数据源护栏可用 maxAffectedRows 覆盖
+    max-affected-rows: 1000
+    max-elements: 1000
+    max-value-chars: 2000
+    max-result-bytes: 262144
+    # Redis 一条命令预计从服务端读入的字节上限（8 MB），超过即拒绝并提示用 GETRANGE、HSCAN 等缩小范围；
+    # 返回给调用方的结果另受 max-result-bytes 限制，这里防的是读入内存的量：Lettuce 解码时字节数组和字符串各占一份，
+    # 8 MB 的读取在堆上约 24 MB，几十个并发调用也在常见的 512 MB 堆以内；正常业务值远小于它（大 key 的常见判定是 10 KB 以上的字符串）
+    redis-max-read-bytes: 8388608
+    # sql 参数的最大字符数（256 K），超过直接拒绝（规则 PARSE_ERROR）；0 表示不限
+    max-sql-chars: 262144
+    mask-rules:
+      # 手机号：含 phone、mobile（telephone 也算），或以 tel 号码列结尾的列名（tel、user_tel、tel_no、telno、tel_num、
+      # tel_number、tel2、tel_2、tel1_no）；hotel、telegram 这类只是含有 tel 字样的列名，以及 tel_verified、tel_type、
+      # tel_count 这类状态、计数列不算
+      - column-pattern: ".*(phone|mobile).*|(.*_)?tel(_?[0-9]+)?(_?(no|num|number))?(_?[0-9]+)?"
+        strategy: PHONE
+      - column-pattern: ".*(id_?card|id_?no|identity|passport).*"
+        strategy: ID_CARD
+      - column-pattern: ".*e_?mail.*"
+        strategy: EMAIL
+      - column-pattern: ".*(password|passwd|pwd|secret|token).*"
+        strategy: FULL

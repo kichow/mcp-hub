@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- 告诉浏览器页面支持深浅两种配色，样式加载前的默认底色也跟随系统 -->
+    <meta name="color-scheme" content="light dark" />
+    <!-- 首屏前同步设置 html.dark，避免深色系统下先闪一下浅色；查询与 src/theme/colorScheme.ts 的 DARK_QUERY 一致 -->
+    <script>
+      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.documentElement.classList.add('dark')
+      }
+    </script>
+    <title>MCP Hub 管理后台</title>
+  </head>
+  <body>
+    <!-- 脚本下载和执行前先显示加载提示，挂载后被替换 -->
+    <div id="app"><div style="padding-top: 15vh; text-align: center; color: #909399">正在加载…</div></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,11 @@
+.git
+.idea
+.superpowers
+**/target
+**/node_modules
+**/.DS_Store
+hub-web/dist
+# 部署文件、文档与镜像构建无关；deploy/.env 含密钥，整个 deploy 目录都不进构建上下文
+deploy
+docs
+*.md

@@ -1,0 +1,15 @@
+<configuration>
+    <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} -- %msg%n</pattern>
+        </encoder>
+    </appender>
+    <!-- 该告警只说明 macOS 上没装 Netty 的原生 DNS 解析，测试直连 IP，不受影响 -->
+    <logger name="io.netty.resolver.dns.DnsServerAddressStreamProviders" level="ERROR"/>
+    <!-- 集群故障切换测试会停掉一个主节点，Lettuce 重连和刷新拓扑时连不上它的告警是预期的 -->
+    <logger name="io.lettuce.core.protocol.ConnectionWatchdog" level="ERROR"/>
+    <logger name="io.lettuce.core.cluster.topology.DefaultClusterTopologyRefresh" level="ERROR"/>
+    <root level="INFO">
+        <appender-ref ref="STDOUT"/>
+    </root>
+</configuration>

@@ -1,0 +1,13 @@
+target/
+.idea/
+*.iml
+.DS_Store
+.superpowers/
+.env
+.env.*
+!.env.example
+cookies.txt
+mcp_hub-backup.sql
+threads.json
+hub-web/node_modules/
+hub-web/dist/

@@ -1,0 +1,88 @@
+# 单实例：平台 + 平台自己的 MySQL。用法见仓库根目录 README.md
+# 在 deploy 目录执行：docker compose up -d --build
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      # root 密码随机生成，平台只使用 HUB_DB_USER 这个账号
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+      MYSQL_DATABASE: mcp_hub
+      MYSQL_USER: ${HUB_DB_USER:?请在 .env 中设置 HUB_DB_USER}
+      MYSQL_PASSWORD: ${HUB_DB_PASSWORD:?请在 .env 中设置 HUB_DB_PASSWORD}
+      # 平台库密码改用文件时，这里也要同步：删掉上面的 MYSQL_PASSWORD 一行，取消下面的注释（与 hub 读同一个文件）
+      # MYSQL_PASSWORD_FILE: /run/secrets/hub_db_password
+    # secrets:
+    #   - hub_db_password
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u\"$$MYSQL_USER\" -p\"$$MYSQL_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  hub:
+    build:
+      context: ..
+    image: mcp-hub:latest
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      HUB_DB_URL: ${HUB_DB_URL:?请在 .env 中设置 HUB_DB_URL}
+      HUB_DB_USER: ${HUB_DB_USER}
+      HUB_DB_PASSWORD: ${HUB_DB_PASSWORD}
+      HUB_MASTER_KEY: ${HUB_MASTER_KEY:?请在 .env 中设置 HUB_MASTER_KEY，生成命令：openssl rand -base64 32}
+      HUB_ADMIN_USER: ${HUB_ADMIN_USER:-}
+      HUB_ADMIN_PASSWORD: ${HUB_ADMIN_PASSWORD:-}
+      HUB_MCP_PROTOCOL: ${HUB_MCP_PROTOCOL:-MODERN}
+      # 可信反向代理，只采用它们转来的 X-Forwarded-For；默认值与平台代码相同，不能设为空（空表示不信任任何代理）
+      HUB_TRUSTED_PROXIES: ${HUB_TRUSTED_PROXIES:-127.0.0.0/8,::1/128,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fc00::/7}
+      # 飞书扫码登录：三项要么都填、要么都不填（不填则只有账号密码登录），只填一部分时启动失败。
+      # 回调地址必须与飞书开放平台登记的完全一致，且主机要与浏览器访问后台用的主机相同
+      HUB_FEISHU_APP_ID: ${HUB_FEISHU_APP_ID:-}
+      HUB_FEISHU_APP_SECRET: ${HUB_FEISHU_APP_SECRET:-}
+      HUB_FEISHU_REDIRECT_URI: ${HUB_FEISHU_REDIRECT_URI:-}
+      # 密钥也可以从文件读取（配合下面的 secrets），读取时去掉末尾换行。改用文件时删掉上面对应的一行，再取消下面的注释；
+      # 平台库密码改用文件时，mysql 服务也要同时改用 MYSQL_PASSWORD_FILE（见上面 mysql 服务里的注释）
+      # HUB_MASTER_KEY_FILE: /run/secrets/hub_master_key
+      # HUB_ADMIN_PASSWORD_FILE: /run/secrets/hub_admin_password
+      # HUB_DB_PASSWORD_FILE: /run/secrets/hub_db_password
+      # 飞书 App Secret 同样可以用文件提供：删掉上面的 HUB_FEISHU_APP_SECRET 一行，取消下面的注释，并在 secrets 里补上 hub_feishu_app_secret
+      # HUB_FEISHU_APP_SECRET_FILE: /run/secrets/hub_feishu_app_secret
+    # secrets:
+    #   - hub_master_key
+    #   - hub_admin_password
+    #   - hub_db_password
+    #   - hub_feishu_app_secret
+    ports:
+      # 只监听本机；对外提供服务时请放在会覆盖 X-Forwarded-For 的反向代理后面
+      - "127.0.0.1:8080:8080"
+    # 容器内存上限，JVM 堆上限按它的 75% 计算；在 .env 里用 HUB_MEM_LIMIT 覆盖（如 2g）
+    mem_limit: ${HUB_MEM_LIMIT:-1g}
+    # 停止时等待的时长：平台停机时关闭数据源连接池最多等 20 秒、写完剩余审计最多等 10 秒，
+    # Docker 默认只等 10 秒就强制结束，审计可能丢失、连接池来不及正常断开
+    stop_grace_period: 30s
+    # 日志轮转：单个文件最多 10 MB，保留 5 个，避免容器日志写满磁盘
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+volumes:
+  mysql-data:
+
+# 用文件传密钥时取消注释，file 指向宿主机上的文件（内容即密钥本身）。这类 secrets 是绑定挂载，保留宿主机的权限，
+# 容器用户 uid 10001 要能读（如 chown 10001 或 chmod 0444）
+# secrets:
+#   hub_master_key:
+#     file: ./secrets/hub_master_key
+#   hub_admin_password:
+#     file: ./secrets/hub_admin_password
+#   hub_db_password:
+#     file: ./secrets/hub_db_password
+#   hub_feishu_app_secret:
+#     file: ./secrets/hub_feishu_app_secret

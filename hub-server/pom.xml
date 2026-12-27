@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.mcphub</groupId>
+        <artifactId>mcp-hub</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>hub-server</artifactId>
+    <name>hub-server</name>
+
+    <dependencies>
+        <dependency><groupId>com.mcphub</groupId><artifactId>hub-core</artifactId></dependency>
+        <dependency><groupId>com.mcphub</groupId><artifactId>hub-connector-mysql</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>com.mcphub</groupId><artifactId>hub-connector-redis</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>com.mcphub</groupId><artifactId>hub-connector-dm</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>com.mcphub</groupId><artifactId>hub-connector-nacos</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>com.mcphub</groupId><artifactId>hub-connector-loki</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>com.mcphub</groupId><artifactId>hub-connector-clickhouse</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>com.mcphub</groupId><artifactId>hub-connector-kafka</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>com.mcphub</groupId><artifactId>hub-connector-prometheus</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>com.mcphub</groupId><artifactId>hub-connector-rocketmq</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>com.mcphub</groupId><artifactId>hub-connector-trace</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>com.mcphub</groupId><artifactId>hub-connector-xxljob</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-web</artifactId></dependency>
+        <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-actuator</artifactId></dependency>
+        <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-jdbc</artifactId></dependency>
+        <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-flyway</artifactId></dependency>
+        <dependency><groupId>org.flywaydb</groupId><artifactId>flyway-mysql</artifactId></dependency>
+        <dependency><groupId>com.mysql</groupId><artifactId>mysql-connector-j</artifactId><scope>runtime</scope></dependency>
+        <dependency><groupId>org.springframework.ai</groupId><artifactId>spring-ai-starter-mcp-server-webmvc</artifactId></dependency>
+        <dependency><groupId>org.springframework.security</groupId><artifactId>spring-security-crypto</artifactId></dependency>
+        <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-test</artifactId><scope>test</scope></dependency>
+        <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-testcontainers</artifactId><scope>test</scope></dependency>
+        <dependency><groupId>org.testcontainers</groupId><artifactId>testcontainers-junit-jupiter</artifactId><scope>test</scope></dependency>
+        <dependency><groupId>org.testcontainers</groupId><artifactId>testcontainers-mysql</artifactId><scope>test</scope></dependency>
+    </dependencies>
+
+    <build>
+        <!-- 固定产物名，Dockerfile 直接引用；沿用 Spring Boot 父 POM 的 repackage 执行。 -->
+        <finalName>hub-server</finalName>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+            </resource>
+            <!-- 前端产物（hub-web 构建后才有），目录不存在时 Maven 直接跳过 -->
+            <resource>
+                <directory>${project.basedir}/../hub-web/dist</directory>
+                <targetPath>static/admin</targetPath>
+            </resource>
+        </resources>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <argLine>-Xshare:off -XX:+EnableDynamicAgentLoading -Duser.timezone=UTC</argLine>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-failsafe-plugin</artifactId>
+                <configuration>
+                    <!-- Mockito 动态加载 agent 会打印警告，测试里显式放行；时区与生产一致 -->
+                    <argLine>-Xshare:off -XX:+EnableDynamicAgentLoading -Duser.timezone=UTC</argLine>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>
